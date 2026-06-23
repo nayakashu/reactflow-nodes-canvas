@@ -1,0 +1,392 @@
+:root {
+  --bg: #0b0d10;
+  --surface: #161a20;
+  --surface-raised: #1c222b;
+  --node-border: #2b313b;
+  --text: #f7f8fa;
+  --text-muted: #9aa2af;
+  --accent: #6aa3ff;
+  --error: #ef4444;
+  --warning: #f59e0b;
+  --radius: 8px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app__header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--node-border);
+}
+
+.app__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.app__subtitle {
+  margin: 0;
+  max-width: 48rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.app__main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 12rem 1fr 20rem;
+  min-height: 0;
+}
+
+.app__canvas {
+  position: relative;
+  min-height: 0;
+}
+
+.canvas-wrapper {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .app__main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+}
+
+/* Palette */
+.palette {
+  border-right: 1px solid var(--node-border);
+  background: var(--surface);
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.palette__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.palette__hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.palette__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .palette__list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.palette__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.8125rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--node-border);
+  border-radius: 6px;
+  cursor: grab;
+  transition: border-color 120ms ease;
+}
+
+.palette__item:hover {
+  border-color: var(--accent);
+}
+
+.palette__item:active {
+  cursor: grabbing;
+}
+
+.palette__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
+/* Node */
+.node {
+  position: relative;
+  width: 184px;
+  background: var(--surface-raised);
+  border: 1px solid var(--node-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-size: 0.8125rem;
+}
+
+.node__bar {
+  height: 4px;
+}
+
+.node__body {
+  padding: 0.5rem 0.625rem;
+}
+
+.node__label {
+  font-weight: 600;
+}
+
+.node__description {
+  margin-top: 0.2rem;
+  color: var(--text);
+  font-size: 0.75rem;
+  word-break: break-word;
+}
+
+.node__summary {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  word-break: break-word;
+}
+
+/* Node edit and delete controls. Hidden until the node is hovered or selected,
+   so the canvas stays clean. */
+.node__controls {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  display: flex;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  z-index: 2;
+}
+
+.node:hover .node__controls,
+.node.selected .node__controls,
+.react-flow__node.selected .node__controls,
+.node__controls:focus-within {
+  opacity: 1;
+}
+
+.node__control {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--node-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.node__control:hover {
+  border-color: var(--accent);
+}
+
+.node__control--danger:hover {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+/* Node inline editor */
+.node__editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.node__input,
+.node__textarea {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--node-border);
+  border-radius: 4px;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.75rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.node__input:focus,
+.node__textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.node__editor-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.node__save,
+.node__cancel {
+  flex: 1;
+  padding: 0.25rem;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid var(--node-border);
+}
+
+.node__save {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.node__cancel {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.node--unknown {
+  padding: 0.5rem;
+  border: 1px dashed var(--error);
+  border-radius: var(--radius);
+  color: var(--error);
+}
+
+.react-flow__handle {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+
+/* Controls and minimap. ReactFlow ships these with light defaults, which read
+   as plain white panes on a dark canvas. Theme them to the dark surface so the
+   buttons and the map are legible. */
+.react-flow__controls {
+  border: 1px solid var(--node-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.react-flow__controls-button {
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--node-border);
+  color: var(--text);
+  width: 28px;
+  height: 28px;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--surface);
+}
+
+/* The control glyphs are inline SVGs filled, not stroked. Force a visible fill. */
+.react-flow__controls-button svg {
+  fill: var(--text);
+  max-width: 14px;
+  max-height: 14px;
+}
+
+/* The interactivity (lock) toggle. Interactivity is controlled in Canvas, so
+   this button has a real effect. Give the locked state a clear accent so the
+   toggle reads as active rather than dormant. */
+.react-flow__controls-interactive svg {
+  fill: var(--accent);
+}
+
+.react-flow__minimap {
+  background: var(--surface);
+  border: 1px solid var(--node-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+/* Panel */
+.panel {
+  border-left: 1px solid var(--node-border);
+  background: var(--surface);
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.panel__title {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.panel__ok {
+  color: #22c55e;
+  font-size: 0.875rem;
+}
+
+.panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.panel__item {
+  font-size: 0.8125rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 6px;
+  border: 1px solid;
+}
+
+.panel__item--error {
+  color: #fecaca;
+  border-color: var(--error);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.panel__item--warning {
+  color: #fde68a;
+  border-color: var(--warning);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.panel__hint {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
